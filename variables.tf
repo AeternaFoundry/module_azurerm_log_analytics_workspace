@@ -47,6 +47,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.log_analytics_workspaces : (
+        (can(regex("^[A-Za-z0-9][A-Za-z0-9-]+[A-Za-z0-9]$", v.name))) && (length(v.name) >= 4 && length(v.name) <= 63)
+      )
+    ])
+    error_message = "all of: can only contain alphabet, number, and '-' character, and cannot use '-' as the start and end of the name; must be between 4 and 63 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.log_analytics_workspaces : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -67,6 +75,46 @@ EOT
       )
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.log_analytics_workspaces : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.log_analytics_workspaces : (
+        v.identity == null || (contains(["UserAssigned", "SystemAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: UserAssigned, SystemAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.log_analytics_workspaces : (
+        v.internet_ingestion_access_type == null || (contains(["Disabled", "Enabled", "SecuredByPerimeter"], v.internet_ingestion_access_type))
+      )
+    ])
+    error_message = "must be one of: Disabled, Enabled, SecuredByPerimeter"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.log_analytics_workspaces : (
+        v.internet_query_access_type == null || (contains(["Disabled", "Enabled", "SecuredByPerimeter"], v.internet_query_access_type))
+      )
+    ])
+    error_message = "must be one of: Disabled, Enabled, SecuredByPerimeter"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.log_analytics_workspaces : (
+        v.sku == null || (contains(["PerGB2018", "PerNode", "Premium", "Standalone", "Standard", "CapacityReservation", "LACluster", "Unlimited"], v.sku))
+      )
+    ])
+    error_message = "must be one of: PerGB2018, PerNode, Premium, Standalone, Standard, CapacityReservation, LACluster, Unlimited"
   }
   validation {
     condition = alltrue([
@@ -100,6 +148,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 14 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
