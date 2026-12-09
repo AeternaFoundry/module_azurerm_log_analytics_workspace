@@ -21,6 +21,11 @@ Optional:
     - identity (block):
         - identity_ids (optional)
         - type (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -42,6 +47,12 @@ EOT
     identity = optional(object({
       identity_ids = optional(set(string))
       type         = string
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {
@@ -119,10 +130,10 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.log_analytics_workspaces : (
-        v.reservation_capacity_in_gb_per_day == null || (contains([100, 200, 300, 400, 500, 1000, 2000, 5000, 10000, 25000, 50000], v.reservation_capacity_in_gb_per_day))
+        v.reservation_capacity_in_gb_per_day == null || (contains([50, 100, 200, 300, 400, 500, 1000, 2000, 5000, 10000, 25000, 50000], v.reservation_capacity_in_gb_per_day))
       )
     ])
-    error_message = "must be one of: 100, 200, 300, 400, 500, 1000, 2000, 5000, 10000, 25000, 50000"
+    error_message = "must be one of: 50, 100, 200, 300, 400, 500, 1000, 2000, 5000, 10000, 25000, 50000"
   }
   validation {
     condition = alltrue([
